@@ -1,5 +1,10 @@
 Just random notes.
 
+### Call sequence
+
+Do not add call sequence pseudos if we don't actually need the stack in the call sequence; PEI thinks that anything with a call sequence adjusts the stack.
+* Technically, calls **do** adjust the stack. Does this count?
+
 ### Stack access / prolog-epilog insertion
 
 * Use processFunctionBeforeFrameFinalized in TargetFrameInfo to do push-pop optimization. We can eliminate dead frame objects by marking them as such and they will be excluded from the stack.
@@ -14,7 +19,7 @@ Just random notes.
 Prologue is basically:
 ```
 if HL is live && (!GB || largeStack):
-  Push HL (this should have the last frame object index if we do it right)
+  Push HL (this should have the last frame object index if we do it right, so it must be added AFTER CSR is processed)
 Push CSR
 if GB:
   Repeat:
@@ -27,3 +32,24 @@ else:
 ```
 
 Epilogue is much harder if HL is live-out, since we can't do the PUSH HL trick on function exit.
+
+### Isel optimization
+Look for patterns that are more efficient:
+* Constant multiplication => add/shift combinations.
+* Constant adds => combinations of inc/dec.
+  * Add of i16 with constant has a break even at 4 inc/dec.
+    * Normal: 1+2+1+1+2+1=8, inc/dec*4: 2+2+2+2=8
+    * Size is not broken, normal=8, inc/dec*4=4
+* Shift patterns which can be optimized differently to get fewer actual shifts. subreg extracts etc.
+  * Fix shifts in general. It's messy right now with the large expansion thing. Better to keep the original SHL and SHR nodes, maybe?
+* Undo that idiotic DAGCombine for add -> or.
+
+### Pseudos
+
+Move ADD16r expansion to PostRA or PostPEI so we can make large ADD if possible. hint the def with HL.
+
+### register optimization
+
+Add more allocation hints in general, on shifts, def of arith ops, postmod ptrs, etc.
+
+Figure out why MachineCopyPropagation isn't working terribly well. We will have to add our own post-ra register coalescer most likely. Good to run it after both postra and postpei.
