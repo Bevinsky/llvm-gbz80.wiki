@@ -8,6 +8,8 @@ Do not add call sequence pseudos if we don't actually need the stack in the call
 ### Stack access / prolog-epilog insertion
 
 * Use processFunctionBeforeFrameFinalized in TargetFrameInfo to do push-pop optimization. We can eliminate dead frame objects by marking them as such and they will be excluded from the stack.
+  * We also would like to order the stack objects to group similar stack objs together (for doing push-pop on 8-bit values) but we can't do that until AFTER processFunctionBeforeFrameFinalized... which is sort of annoying.
+  * Might be possible to do anyway somehow...
 * LAO is -1 since the SP points to top of stack at function entry.
 * Prologue can either use `ADD SP+e` if we are GB (what about optz? can they expand the stack somehow?).
   * Otherwise we need to do some kind of `LD HL, dd; ADD HL, SP; LD SP, HL`. This needs to save HL if it's live (an input parameter)
