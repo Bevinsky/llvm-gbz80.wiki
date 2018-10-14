@@ -13,7 +13,7 @@ Do not add call sequence pseudos if we don't actually need the stack in the call
 * LAO is -1 since the SP points to top of stack at function entry.
 * Prologue can either use `ADD SP+e` if we are GB (what about optz? can they expand the stack somehow?).
   * Otherwise we need to do some kind of `LD HL, dd; ADD HL, SP; LD SP, HL`. This needs to save HL if it's live (an input parameter)
-  * The solution in this case could be to add HL as a CSR. (but then it will be restored? we don't want that.)
+  * The solution in this case could be to add HL as a CSR. CalleeSavedInfo has a 'Restored' parameter that controls restoration; this is good, as this HL should not actually be restored in the epilogue.
   * Wait, what about adjusting the Min/MaxCSRObject variables? Probably still won't work.
   * Basically what we want is simply to add a frame object before/after the CSR frame objects are added, so we can do a `PUSH HL` before/after CSR and then restore it with a frame index load after the prologue.
   * This is all a good argument for excluding HL from the calling convention.
