@@ -51,8 +51,11 @@ Look for patterns that are more efficient:
 
 Move ADD16r expansion to PostRA or PostPEI so we can make large ADD if possible. hint the def with HL.
 
-### register optimization
+### Register optimization
 
 Add more allocation hints in general, on shifts, def of arith ops, postmod ptrs, etc.
 
 Figure out why MachineCopyPropagation isn't working terribly well. We will have to add our own post-ra register coalescer most likely. Good to run it after both postra and postpei.
+
+Add some kind of pass that tries to break up actual R16 regs into R8 components. This is probably beneficial in many cases since the register allocator won't be forced to keep a large number of R16 regs live at once.
+* It might make push-pop optimization harder, though.
